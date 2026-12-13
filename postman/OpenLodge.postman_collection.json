@@ -1,0 +1,614 @@
+{
+  "info": {
+    "name": "OpenLodge API - PP1 G04",
+    "description": "Colección de pruebas de la API REST de OpenLodge (Cuarta Etapa).\n\nVariables:\n- baseUrl: http://localhost:8080/api\n- usuarioId: id del huésped (1 por defecto)\n- anfitrionId: id del anfitrión (2 por defecto)\n- adminId: id del administrador (3 por defecto)\n\nEl login guarda automáticamente el id del usuario en la variable usuarioId.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "usuarioId", "value": "1" },
+    { "key": "anfitrionId", "value": "2" },
+    { "key": "adminId", "value": "3" },
+    { "key": "alojamientoId", "value": "1" },
+    { "key": "reservaId", "value": "1" },
+    { "key": "servicioId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "01 - Auth",
+      "item": [
+        {
+          "name": "Login huésped",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"huesped@openlodge.com\",\n  \"password\": \"huesped123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('usuarioId', body.id);",
+                  "pm.test('Devuelve rol HUESPED', () => pm.expect(body.rol).to.eql('HUESPED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login anfitrión",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"anfitrion@openlodge.com\",\n  \"password\": \"anfitrion123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('anfitrionId', body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login administrador",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@openlodge.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('adminId', body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro huésped",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Nuevo\",\n  \"apellido\": \"Huésped\",\n  \"email\": \"nuevo.huesped@openlodge.com\",\n  \"password\": \"secreto123\",\n  \"telefono\": \"+54 9 342 5000000\",\n  \"rol\": \"HUESPED\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/registro", "host": ["{{baseUrl}}"], "path": ["auth", "registro"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('HTTP 201', () => pm.response.to.have.status(201));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Usuarios",
+      "item": [
+        {
+          "name": "Obtener usuario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/usuarios/{{usuarioId}}", "host": ["{{baseUrl}}"], "path": ["usuarios", "{{usuarioId}}"] }
+          }
+        },
+        {
+          "name": "Actualizar perfil",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Usuario-Id", "value": "{{usuarioId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ignacio\",\n  \"apellido\": \"Albrecht\",\n  \"email\": \"huesped@openlodge.com\",\n  \"telefono\": \"+54 9 342 5111222\",\n  \"clave\": null\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/usuarios/{{usuarioId}}", "host": ["{{baseUrl}}"], "path": ["usuarios", "{{usuarioId}}"] }
+          }
+        },
+        {
+          "name": "Baja lógica de usuario",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-Usuario-Id", "value": "{{usuarioId}}" }],
+            "url": { "raw": "{{baseUrl}}/usuarios/{{usuarioId}}", "host": ["{{baseUrl}}"], "path": ["usuarios", "{{usuarioId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Servicios",
+      "item": [
+        {
+          "name": "Listar servicios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/servicios", "host": ["{{baseUrl}}"], "path": ["servicios"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.length > 0) pm.collectionVariables.set('servicioId', body[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear servicio (ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Usuario-Id", "value": "{{adminId}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Gimnasio\"\n}" },
+            "url": { "raw": "{{baseUrl}}/servicios", "host": ["{{baseUrl}}"], "path": ["servicios"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('servicioId', body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar servicio (ADMIN)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Usuario-Id", "value": "{{adminId}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Gimnasio completo\"\n}" },
+            "url": { "raw": "{{baseUrl}}/servicios/{{servicioId}}", "host": ["{{baseUrl}}"], "path": ["servicios", "{{servicioId}}"] }
+          }
+        },
+        {
+          "name": "Eliminar servicio (ADMIN)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-Usuario-Id", "value": "{{adminId}}" }],
+            "url": { "raw": "{{baseUrl}}/servicios/{{servicioId}}", "host": ["{{baseUrl}}"], "path": ["servicios", "{{servicioId}}"] }
+          }
+        },
+        {
+          "name": "Eliminar servicio en uso (RN-08 -> 409)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-Usuario-Id", "value": "{{adminId}}" }],
+            "url": { "raw": "{{baseUrl}}/servicios/1", "host": ["{{baseUrl}}"], "path": ["servicios", "1"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('HTTP 409', () => pm.response.to.have.status(409));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Alojamientos",
+      "item": [
+        {
+          "name": "Listar catálogo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/alojamientos", "host": ["{{baseUrl}}"], "path": ["alojamientos"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.length > 0) pm.collectionVariables.set('alojamientoId', body[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar con filtros",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/alojamientos?ciudad=Santa%20Fe&capacidad=2&precioMax=50000&servicio=WiFi",
+              "host": ["{{baseUrl}}"],
+              "path": ["alojamientos"],
+              "query": [
+                { "key": "ciudad", "value": "Santa Fe" },
+                { "key": "capacidad", "value": "2" },
+                { "key": "precioMax", "value": "50000" },
+                { "key": "servicio", "value": "WiFi" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener alojamiento",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/alojamientos/{{alojamientoId}}", "host": ["{{baseUrl}}"], "path": ["alojamientos", "{{alojamientoId}}"] }
+          }
+        },
+        {
+          "name": "Propiedades del anfitrión",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Usuario-Id", "value": "{{anfitrionId}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/alojamientos/anfitrion/{{anfitrionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["alojamientos", "anfitrion", "{{anfitrionId}}"]
+            }
+          }
+        },
+        {
+          "name": "Crear alojamiento (ANFITRION)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Usuario-Id", "value": "{{anfitrionId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cabaña de Prueba Postman\",\n  \"ciudad\": \"Santa Fe\",\n  \"direccion\": \"Calle 123\",\n  \"descripcion\": \"Alojamiento creado desde Postman.\",\n  \"imagen\": \"https://images.unsplash.com/photo-1564013799919-ab600027ffc6\",\n  \"precioNoche\": 9000,\n  \"capacidad\": 4,\n  \"servicioIds\": [1, 2]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/alojamientos", "host": ["{{baseUrl}}"], "path": ["alojamientos"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('alojamientoId', body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear con precio inválido (RN-03 -> 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Usuario-Id", "value": "{{anfitrionId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Precio bajo\",\n  \"ciudad\": \"Santa Fe\",\n  \"direccion\": \"Calle 123\",\n  \"descripcion\": \"Prueba RN-03.\",\n  \"precioNoche\": 1000,\n  \"capacidad\": 2\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/alojamientos", "host": ["{{baseUrl}}"], "path": ["alojamientos"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('HTTP 400', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar alojamiento",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Usuario-Id", "value": "{{anfitrionId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cabaña de Prueba Postman\",\n  \"ciudad\": \"Santa Fe\",\n  \"direccion\": \"Calle 123\",\n  \"descripcion\": \"Alojamiento actualizado desde Postman.\",\n  \"imagen\": \"https://images.unsplash.com/photo-1564013799919-ab600027ffc6\",\n  \"precioNoche\": 9500,\n  \"capacidad\": 4,\n  \"servicioIds\": [1]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/alojamientos/{{alojamientoId}}", "host": ["{{baseUrl}}"], "path": ["alojamientos", "{{alojamientoId}}"] }
+          }
+        },
+        {
+          "name": "Asociar servicios",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Usuario-Id", "value": "{{anfitrionId}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"servicioIds\": [1, 2, 5]\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/alojamientos/{{alojamientoId}}/servicios",
+              "host": ["{{baseUrl}}"],
+              "path": ["alojamientos", "{{alojamientoId}}", "servicios"]
+            }
+          }
+        },
+        {
+          "name": "Baja lógica",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-Usuario-Id", "value": "{{anfitrionId}}" }],
+            "url": { "raw": "{{baseUrl}}/alojamientos/{{alojamientoId}}", "host": ["{{baseUrl}}"], "path": ["alojamientos", "{{alojamientoId}}"] }
+          }
+        },
+        {
+          "name": "Reactivar",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "X-Usuario-Id", "value": "{{anfitrionId}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/alojamientos/{{alojamientoId}}/reactivar",
+              "host": ["{{baseUrl}}"],
+              "path": ["alojamientos", "{{alojamientoId}}", "reactivar"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Reservas",
+      "item": [
+        {
+          "name": "Crear reserva",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Usuario-Id", "value": "{{usuarioId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alojamientoId\": 2,\n  \"fechaDesde\": \"2026-12-10\",\n  \"fechaHasta\": \"2026-12-13\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/reservas", "host": ["{{baseUrl}}"], "path": ["reservas"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('reservaId', body.id);",
+                  "pm.test('Calcula 3 noches', () => pm.expect(body.noches).to.eql(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear reserva superpuesta (RN-06 -> 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Usuario-Id", "value": "{{usuarioId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alojamientoId\": 1,\n  \"fechaDesde\": \"2026-11-16\",\n  \"fechaHasta\": \"2026-11-18\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/reservas", "host": ["{{baseUrl}}"], "path": ["reservas"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('HTTP 409', () => pm.response.to.have.status(409));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear reserva con fecha pasada (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Usuario-Id", "value": "{{usuarioId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alojamientoId\": 2,\n  \"fechaDesde\": \"2020-01-01\",\n  \"fechaHasta\": \"2020-01-03\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/reservas", "host": ["{{baseUrl}}"], "path": ["reservas"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('HTTP 400', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar todas (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Usuario-Id", "value": "{{adminId}}" }],
+            "url": { "raw": "{{baseUrl}}/reservas", "host": ["{{baseUrl}}"], "path": ["reservas"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('HTTP 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reservas del huésped",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Usuario-Id", "value": "{{usuarioId}}" }],
+            "url": { "raw": "{{baseUrl}}/reservas/huesped/{{usuarioId}}", "host": ["{{baseUrl}}"], "path": ["reservas", "huesped", "{{usuarioId}}"] }
+          }
+        },
+        {
+          "name": "Reservas del anfitrión",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Usuario-Id", "value": "{{anfitrionId}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/reservas/anfitrion/{{anfitrionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["reservas", "anfitrion", "{{anfitrionId}}"]
+            }
+          }
+        },
+        {
+          "name": "Obtener reserva",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "X-Usuario-Id", "value": "{{usuarioId}}" }],
+            "url": { "raw": "{{baseUrl}}/reservas/{{reservaId}}", "host": ["{{baseUrl}}"], "path": ["reservas", "{{reservaId}}"] }
+          }
+        },
+        {
+          "name": "Modificar reserva",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Usuario-Id", "value": "{{usuarioId}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaDesde\": \"2026-12-11\",\n  \"fechaHasta\": \"2026-12-14\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/reservas/{{reservaId}}", "host": ["{{baseUrl}}"], "path": ["reservas", "{{reservaId}}"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Estado MODIFICADA', () => pm.expect(pm.response.json().estado).to.eql('MODIFICADA'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar reserva",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "X-Usuario-Id", "value": "{{usuarioId}}" }],
+            "url": { "raw": "{{baseUrl}}/reservas/{{reservaId}}", "host": ["{{baseUrl}}"], "path": ["reservas", "{{reservaId}}"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Estado CANCELADA', () => pm.expect(pm.response.json().estado).to.eql('CANCELADA'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Disponibilidad",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservas/disponibilidad?alojamientoId=1&desde=2026-11-10&hasta=2026-11-12",
+              "host": ["{{baseUrl}}"],
+              "path": ["reservas", "disponibilidad"],
+              "query": [
+                { "key": "alojamientoId", "value": "1" },
+                { "key": "desde", "value": "2026-11-10" },
+                { "key": "hasta", "value": "2026-11-12" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Fechas ocupadas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservas/ocupadas/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["reservas", "ocupadas", "1"]
+            }
+          }
+        },
+        {
+          "name": "Alojamientos disponibles en un rango",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reservas/alojamientos-disponibles?desde=2026-11-10&hasta=2026-11-12",
+              "host": ["{{baseUrl}}"],
+              "path": ["reservas", "alojamientos-disponibles"],
+              "query": [
+                { "key": "desde", "value": "2026-11-10" },
+                { "key": "hasta", "value": "2026-11-12" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
